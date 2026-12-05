@@ -28,7 +28,7 @@ const CATEGORIES: { key: string; en: string; ar: string; emoji: string; names: s
   { key: "start", en: "Getting started", ar: "البداية", emoji: "🚀", names: ["help", "scan"] },
   { key: "ladder", en: "Staff team", ar: "الطاقم", emoji: "🪜", names: ["lead", "whitelist", "warn-setup"] },
   { key: "points", en: "Points", ar: "النقاط", emoji: "🏅", names: ["points"] },
-  { key: "tools", en: "Tools", ar: "أدوات", emoji: "🧰", names: [] },
+  { key: "tools", en: "Tools", ar: "أدوات", emoji: "<:configuration:1578767002988970185>", names: [] },
 ];
 const label = (c: (typeof CATEGORIES)[number]) => L(c.en, c.ar);
 
@@ -52,7 +52,7 @@ function overview(groups: Map<string, Line[]>): EmbedBuilder {
   const total = [...groups.values()].reduce((n, l) => n + l.length, 0);
   return new EmbedBuilder()
     .setColor(COLOR)
-    .setTitle(L(`📖 ${branding.moderationTitle}: commands`, `📖 ${branding.moderationTitle}: الأوامر`))
+    .setTitle(L(`<:document:1578767013063426158> ${branding.moderationTitle}: commands`, `<:document:1578767013063426158> ${branding.moderationTitle}: الأوامر`))
     .setDescription([
       L("Runs your staff team: the staff ladder and its roles, points and promotions, and warnings.",
         "يدير طاقمك الإداري: سلّم الطاقم ورتبه، النقاط والترقيات، والتحذيرات."),
@@ -69,7 +69,7 @@ function category(groups: Map<string, Line[]>, key: string): EmbedBuilder {
   const c = cat(key);
   return new EmbedBuilder()
     .setColor(COLOR)
-    .setTitle(`📖 ${branding.moderationTitle}: ${c.emoji} ${label(c)}`)
+    .setTitle(`<:document:1578767013063426158> ${branding.moderationTitle}: ${c.emoji} ${label(c)}`)
     .setDescription(list.map((x) => `• \`/${x.name}\` — ${x.description}${x.subs ? ` *(${L(`${x.subs} subcommands`, `${x.subs} أوامر فرعية`)})*` : ""}`).join("\n").slice(0, 4000) || L("No commands here.", "لا توجد أوامر هنا."))
     .setFooter({ text: `${count(list.length)} • robtic.org/discord/commands` });
 }
@@ -80,7 +80,7 @@ function rows(groups: Map<string, Line[]>, view: string) {
     .setPlaceholder(L("📂 Pick a command category…", "📂 اختر قسم الأوامر…"))
     .addOptions(
       { label: L("🏠 Overview", "🏠 نظرة عامة"), value: OVERVIEW, default: view === OVERVIEW },
-      ...[...groups].map(([key, list]) => ({ label: `${cat(key).emoji} ${label(cat(key))}`, description: count(list.length), value: key, default: view === key })),
+      ...[...groups].map(([key, list]) => ({ label: label(cat(key)), emoji: cat(key).emoji, description: count(list.length), value: key, default: view === key })),
     );
   const link = new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(COMMANDS_URL).setLabel(L("See all commands", "كل الأوامر"));
   return [new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(menu), new ActionRowBuilder<ButtonBuilder>().addComponents(link)];
