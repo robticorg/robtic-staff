@@ -44,9 +44,9 @@ export const warningMessages = bilingual(
       rejected: "Your appeal was rejected.",
     },
     log: {
-      titleUser: "⚠️ Member warning",
+      titleUser: "<:warning:1578767567235973290> Member warning",
       titleVerbal: "🗣️ Verbal staff warning",
-      titleReal: "⛔ Official staff warning",
+      titleReal: "<:block:1578766993048211457> Official staff warning",
       target: "Member",
       issuer: "By",
       warnType: "Type",
@@ -75,9 +75,9 @@ export const warningMessages = bilingual(
       rejected: "تم رفض استئنافك.",
     },
     log: {
-      titleUser: "⚠️ تحذير عضو",
+      titleUser: "<:warning:1578767567235973290> تحذير عضو",
       titleVerbal: "🗣️ تحذير شفوي على إداري",
-      titleReal: "⛔ تحذير رسمي على إداري",
+      titleReal: "<:block:1578766993048211457> تحذير رسمي على إداري",
       target: "العضو",
       issuer: "بواسطة",
       warnType: "النوع",

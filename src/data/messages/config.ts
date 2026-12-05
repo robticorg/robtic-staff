@@ -44,7 +44,7 @@ export const configMessages = bilingual(
       roleMention: (roleId: string) => `<@&${roleId}>`,
       rangeLine: (roleId: string, from: number | null, to: number | null) =>
         from === null && to === null ? `<@&${roleId}> — all levels` : `<@&${roleId}> — level ${from ?? 0} to ${to ?? "the end"}`,
-      missingRole: (roleId: string) => `<@&${roleId}> ⚠️ (deleted)`,
+      missingRole: (roleId: string) => `<@&${roleId}> <:warning:1578767567235973290> (deleted)`,
     },
 
 
@@ -105,7 +105,7 @@ export const configMessages = bilingual(
       roleMention: (roleId: string) => `<@&${roleId}>`,
       rangeLine: (roleId: string, from: number | null, to: number | null) =>
         from === null && to === null ? `<@&${roleId}> — كل المستويات` : `<@&${roleId}> — من المستوى ${from ?? 0} إلى ${to ?? "النهاية"}`,
-      missingRole: (roleId: string) => `<@&${roleId}> ⚠️ (محذوفة)`,
+      missingRole: (roleId: string) => `<@&${roleId}> <:warning:1578767567235973290> (محذوفة)`,
     },
 
 
