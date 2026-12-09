@@ -4,14 +4,18 @@ import { config } from "../../../config/index.ts";
 import { StaffModel } from "../../staff/models/staff.model.ts";
 import { StaffPointTransactionModel } from "../../staff/models/staff-point-transaction.model.ts";
 import { StaffPointTransactionType } from "../../staff/types/enums.ts";
-import { FailedAuthLimiter, isAuthorized } from "../auth.ts";
+import { FailedAuthLimiter } from "../auth.ts";
+import { connectorKeysFromEnv, NonceStore, signConnector } from "../connector.ts";
 import { handlePointsRequest, type PointsDeps } from "../points.handler.ts";
 import { parsePointsRequest } from "../points-request.ts";
 import { routeInternalRequest } from "../server.ts";
 
 const GUILD = "123456789012345678";
 const USER = "223456789012345678";
-const TOKEN = "s3cret-token";
+export const SYSTEM_SECRET = "s".repeat(43);
+const OLD_SECRET = "o".repeat(43);
+const TICKET_SECRET = "t".repeat(43);
+const KEYS = new Map([["system", [SYSTEM_SECRET, OLD_SECRET]], ["ticket", [TICKET_SECRET]]]);
 
 describe("points request validation", () => {
   it("fills safe defaults for type and reason", () => {
@@ -82,72 +86,83 @@ describe("points request validation", () => {
   });
 });
 
-describe("points API authentication", () => {
-  it("accepts only the exact bearer token", () => {
-    expect(isAuthorized(`Bearer ${TOKEN}`, TOKEN)).toBe(true);
-    expect(isAuthorized("Bearer nope", TOKEN)).toBe(false);
-    expect(isAuthorized(TOKEN, TOKEN)).toBe(false);
-    expect(isAuthorized(null, TOKEN)).toBe(false);
-    expect(isAuthorized(`Bearer ${TOKEN}`, undefined)).toBe(false);
+describe("points API connector keys", () => {
+  const url = "http://robtic-staff:8788/internal/staff/points";
+  const send = (headers: Record<string, string>, body: string, ip = "10.0.0.2", limiter = new FailedAuthLimiter(10, 60_000), nonces = new NonceStore()) =>
+    routeInternalRequest(new Request(url, { method: "POST", headers, body }), KEYS, ip, limiter, nonces);
+
+  it("reads keys from the env: both of a rotation, and never a short one", () => {
+    const keys = connectorKeysFromEnv({ CONNECTOR_SYSTEM_SECRET: SYSTEM_SECRET, CONNECTOR_SYSTEM_SECRET_OLD: OLD_SECRET, CONNECTOR_TICKET_SECRET: "short" });
+    expect(keys.get("system")).toEqual([SYSTEM_SECRET, OLD_SECRET]);
+    expect(keys.has("ticket")).toBe(false);
   });
 
-  it("answers 401 / 404 / 405 / 400 before touching any points", async () => {
-    const url = "http://127.0.0.1/internal/staff/points";
-    const post = (headers: Record<string, string>, body: string) =>
-      routeInternalRequest(new Request(url, { method: "POST", headers, body }), TOKEN);
+  it("accepts a signed request, and the old key during a rotation", async () => {
+    const body = "{}";
+    expect((await send(signConnector("system", SYSTEM_SECRET, "POST", url, body), body)).status).toBe(400); // past auth → validation
+    expect((await send(signConnector("system", OLD_SECRET, "POST", url, body), body)).status).toBe(400);
+  });
 
-    expect((await post({}, "{}")).status).toBe(401);
-    expect((await post({ authorization: "Bearer wrong" }, "{}")).status).toBe(401);
-    expect((await routeInternalRequest(new Request(url), TOKEN)).status).toBe(405);
-    expect((await routeInternalRequest(new Request("http://127.0.0.1/other"), TOKEN)).status).toBe(404);
-    expect((await post({ authorization: `Bearer ${TOKEN}` }, "not json")).status).toBe(400);
+  it("refuses unsigned, wrongly signed, changed, stale and replayed requests", async () => {
+    const body = JSON.stringify({ userId: USER });
+    expect((await send({}, body)).status).toBe(401);
+    expect((await send({ authorization: "Bearer anything" }, body)).status).toBe(401);
+    expect((await send(signConnector("system", "x".repeat(43), "POST", url, body), body)).status).toBe(401);
+    // Signed for one body, sent with another.
+    expect((await send(signConnector("system", SYSTEM_SECRET, "POST", url, "{}"), body)).status).toBe(401);
+    // Two minutes old.
+    expect((await send(signConnector("system", SYSTEM_SECRET, "POST", url, body, Date.now() - 120_000), body)).status).toBe(401);
+    // The same signed request twice: the second is a replay.
+    const nonces = new NonceStore();
+    const headers = signConnector("system", SYSTEM_SECRET, "POST", url, body);
+    expect((await send(headers, body, "10.0.0.2", undefined, nonces)).status).toBe(400);
+    expect((await send(headers, body, "10.0.0.2", undefined, nonces)).status).toBe(401);
+    // A caller nobody made a key for.
+    expect((await send(signConnector("guard", SYSTEM_SECRET, "POST", url, body), body)).status).toBe(401);
+  });
 
-    const bad = await post({ authorization: `Bearer ${TOKEN}` }, JSON.stringify({ userId: USER }));
+  it("lets each bot use only its own endpoints", async () => {
+    const check = "http://robtic-staff:8788/internal/staff/check?guildId=1&userId=2";
+    const asTicket = await routeInternalRequest(new Request(check, { headers: signConnector("ticket", TICKET_SECRET, "GET", check) }), KEYS);
+    expect(asTicket.status).toBe(403);
+    const asSystem = await routeInternalRequest(new Request(check, { headers: signConnector("system", SYSTEM_SECRET, "GET", check) }), KEYS);
+    expect(asSystem.status).toBe(400); // allowed; the ids are just bad
+  });
+
+  it("refuses requests through the public proxy and works not at all without keys", async () => {
+    const body = "{}";
+    const proxied = { ...signConnector("system", SYSTEM_SECRET, "POST", url, body), "x-forwarded-for": "1.2.3.4" };
+    expect((await send(proxied, body)).status).toBe(403);
+    const none = await routeInternalRequest(new Request(url, { method: "POST", headers: signConnector("system", SYSTEM_SECRET, "POST", url, body), body }), new Map());
+    expect(none.status).toBe(503);
+  });
+
+  it("answers 404 / 405 before any auth, and keeps secrets out of answers", async () => {
+    expect((await routeInternalRequest(new Request(url), KEYS)).status).toBe(405);
+    expect((await routeInternalRequest(new Request("http://robtic-staff:8788/other"), KEYS)).status).toBe(404);
+    const body = "not json";
+    const bad = await send(signConnector("system", SYSTEM_SECRET, "POST", url, body), body);
     expect(bad.status).toBe(400);
-    expect(JSON.stringify(await bad.json())).not.toContain(TOKEN);
+    expect(JSON.stringify(await bad.json())).not.toContain(SYSTEM_SECRET);
   });
 
-  it("blocks an IP after too many wrong tokens, even with the right one", async () => {
+  it("blocks an address after too many bad signatures, even a good one", async () => {
     const limiter = new FailedAuthLimiter(3, 60_000);
-    const url = "http://127.0.0.1/internal/staff/points";
-    const send = (token: string, ip: string) =>
-      routeInternalRequest(
-        new Request(url, { method: "POST", headers: { authorization: `Bearer ${token}` }, body: "x" }),
-        TOKEN,
-        ip,
-        limiter,
-      );
-
-    for (let i = 0; i < 3; i += 1) expect((await send("wrong", "1.2.3.4")).status).toBe(401);
-    expect((await send(TOKEN, "1.2.3.4")).status).toBe(429);
-    // Another IP is unaffected (400 = got past auth to body parsing).
-    expect((await send(TOKEN, "5.6.7.8")).status).toBe(400);
+    for (let i = 0; i < 3; i += 1) expect((await send({}, "x", "1.2.3.4", limiter)).status).toBe(401);
+    expect((await send(signConnector("system", SYSTEM_SECRET, "POST", url, "{}"), "{}", "1.2.3.4", limiter)).status).toBe(429);
+    expect((await send(signConnector("system", SYSTEM_SECRET, "POST", url, "{}"), "{}", "5.6.7.8", limiter)).status).toBe(400);
   });
 
-  it("needs no auth header when no token is configured", async () => {
-    const url = "http://127.0.0.1/internal/staff/points";
-    const res = await routeInternalRequest(
-      new Request(url, { method: "POST", body: JSON.stringify({ userId: USER }) }),
-      undefined,
-      "1.2.3.4",
-    );
-    // 400 = got past auth to validation (guildId missing), not 401.
-    expect(res.status).toBe(400);
-  });
-
-  it("answers the health check and tolerates a trailing slash", async () => {
-    const health = await routeInternalRequest(new Request("http://127.0.0.1/internal/health"), undefined);
+  it("answers the health check without saying anything about keys, and tolerates a trailing slash", async () => {
+    const health = await routeInternalRequest(new Request("http://robtic-staff:8788/internal/health"), new Map());
     expect(health.status).toBe(200);
-    expect(await health.json()).toMatchObject({ success: true, auth: "open" });
-
-    const slash = await routeInternalRequest(
-      new Request("http://127.0.0.1/internal/staff/points/", { method: "POST", body: "{}" }),
-      undefined,
-    );
+    expect(await health.json()).toEqual({ success: true, service: "staff-points" });
+    const slashUrl = `${url}/`;
+    const slash = await routeInternalRequest(new Request(slashUrl, { method: "POST", headers: signConnector("system", SYSTEM_SECRET, "POST", slashUrl, "{}"), body: "{}" }), KEYS);
     expect(slash.status).toBe(400); // reached validation, not 404
   });
 
-  it("lets a blocked IP back in once the window passes", () => {
+  it("lets a blocked address back in once the window passes", () => {
     const limiter = new FailedAuthLimiter(1, 1_000);
     limiter.recordFailure("9.9.9.9", 0);
     expect(limiter.isBlocked("9.9.9.9", 500)).toBe(true);

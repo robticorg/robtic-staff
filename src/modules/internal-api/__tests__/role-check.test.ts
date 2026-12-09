@@ -3,6 +3,12 @@ import { RoleConfigType, StaffTier } from "../../configuration/types/enums.ts";
 import type { StaffHierarchy } from "../../configuration/utils/staff-levels.ts";
 import { handleRoleCheck, type RoleCheckDeps } from "../role-check.handler.ts";
 import { routeInternalRequest } from "../server.ts";
+import { signConnector } from "../connector.ts";
+
+const SECRET = "s".repeat(43);
+const KEYS = new Map([["system", [SECRET]]]);
+const signed = (url: string, init: { method?: string; body?: string } = {}) =>
+  new Request(url, { ...init, headers: signConnector("system", SECRET, init.method ?? "GET", url, init.body ?? "") });
 
 const GUILD = "123456789012345678";
 const role = (n: number) => `9000000000000000${String(n).padStart(2, "0")}`;
@@ -82,14 +88,11 @@ describe("role check", () => {
   });
 
   it("is routed for GET and POST behind the token", async () => {
-    const url = `http://127.0.0.1/internal/staff/role?guildId=${GUILD}&roleId=abc`;
-    expect((await routeInternalRequest(new Request(url), undefined)).status).toBe(400);
-    expect((await routeInternalRequest(new Request(url), "token")).status).toBe(401);
-    const post = new Request("http://127.0.0.1/internal/staff/role/", {
-      method: "POST",
-      body: JSON.stringify({ guildId: GUILD, roleIds: ["x"] }),
-    });
-    expect((await routeInternalRequest(post, undefined)).status).toBe(400);
-    expect((await routeInternalRequest(new Request(url, { method: "PUT" }), undefined)).status).toBe(405);
+    const url = `http://robtic-staff:8788/internal/staff/role?guildId=${GUILD}&roleId=abc`;
+    expect((await routeInternalRequest(signed(url), KEYS)).status).toBe(400);
+    expect((await routeInternalRequest(new Request(url), KEYS)).status).toBe(401);
+    const post = signed("http://robtic-staff:8788/internal/staff/role/", { method: "POST", body: JSON.stringify({ guildId: GUILD, roleIds: ["x"] }) });
+    expect((await routeInternalRequest(post, KEYS)).status).toBe(400);
+    expect((await routeInternalRequest(new Request(url, { method: "PUT" }), KEYS)).status).toBe(405);
   });
 });

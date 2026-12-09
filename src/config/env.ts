@@ -35,7 +35,6 @@ export interface RawEnv {
   prefix: string;
   fastAccessPrefix: string;
 
-  internalApiToken?: string;
   internalApiHost: string;
   internalApiPort: number;
 
@@ -71,7 +70,6 @@ export const rawEnv: RawEnv = {
   prefix: process.env.PREFIX ?? "!",
   fastAccessPrefix: process.env.FAST_ACCESS_PREFIX ?? "$",
 
-  internalApiToken: process.env.INTERNAL_API_TOKEN || undefined,
   internalApiHost: process.env.INTERNAL_API_HOST || "0.0.0.0",
   internalApiPort: readPort(process.env.INTERNAL_API_PORT, 8788),
 

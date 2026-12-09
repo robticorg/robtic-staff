@@ -2,6 +2,12 @@ import { describe, expect, it } from "bun:test";
 import { StaffTier } from "../../configuration/types/enums.ts";
 import { StaffStatus } from "../../staff/types/enums.ts";
 import { routeInternalRequest } from "../server.ts";
+import { signConnector } from "../connector.ts";
+
+const SECRET = "s".repeat(43);
+const KEYS = new Map([["system", [SECRET]]]);
+const signed = (url: string, init: { method?: string; body?: string } = {}) =>
+  new Request(url, { ...init, headers: signConnector("system", SECRET, init.method ?? "GET", url, init.body ?? "") });
 import { handleStaffCheck, type StaffCheckDeps, type StaffCheckRecord } from "../staff-check.handler.ts";
 
 const GUILD = "123456789012345678";
@@ -90,22 +96,16 @@ describe("staff check — many users", () => {
 
 describe("staff check — routing", () => {
   it("is routed for GET and POST, behind the token", async () => {
-    const url = `http://127.0.0.1/internal/staff/check?guildId=${GUILD}&userId=abc`;
-    expect((await routeInternalRequest(new Request(url), undefined)).status).toBe(400);
-    expect((await routeInternalRequest(new Request(url), "token")).status).toBe(401);
-    const post = new Request("http://127.0.0.1/internal/staff/check/", {
-      method: "POST",
-      body: JSON.stringify({ guildId: GUILD, userIds: [A, 1] }),
-    });
-    expect((await routeInternalRequest(post, undefined)).status).toBe(400);
-    expect((await routeInternalRequest(new Request(url, { method: "DELETE" }), undefined)).status).toBe(405);
+    const url = `http://robtic-staff:8788/internal/staff/check?guildId=${GUILD}&userId=abc`;
+    expect((await routeInternalRequest(signed(url), KEYS)).status).toBe(400);
+    expect((await routeInternalRequest(new Request(url), KEYS)).status).toBe(401);
+    const post = signed("http://robtic-staff:8788/internal/staff/check/", { method: "POST", body: JSON.stringify({ guildId: GUILD, userIds: [A, 1] }) });
+    expect((await routeInternalRequest(post, KEYS)).status).toBe(400);
+    expect((await routeInternalRequest(new Request(url, { method: "DELETE" }), KEYS)).status).toBe(405);
   });
 
   it("reads comma-separated userIds from the query", async () => {
-    const res = await routeInternalRequest(
-      new Request(`http://127.0.0.1/internal/staff/check?guildId=${GUILD}&userIds=${A},bad`),
-      undefined,
-    );
+    const res = await routeInternalRequest(signed(`http://robtic-staff:8788/internal/staff/check?guildId=${GUILD}&userIds=${A},bad`), KEYS);
     expect(res.status).toBe(400);
     expect(((await res.json()) as { error: string }).error).toContain("userIds[1]");
   });
