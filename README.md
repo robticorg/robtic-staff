@@ -945,9 +945,16 @@ only adds the application record and its flow.
 `POST /internal/staff/points`, served by `Bun.serve` on
 `INTERNAL_API_HOST:INTERNAL_API_PORT` (default `0.0.0.0:8788`, always on). In
 production (Portainer stack `robtic-bots`) no host port is published: callers in
-the stack use `http://robtic-staff:8788` on its internal network. No token by default — set
-`INTERNAL_API_TOKEN` to require `Authorization: Bearer <token>` (10 wrong tokens
-from one IP block it for 10 minutes). Body: `guildId`, `userId` (both strings),
+the stack use `http://robtic-staff:8788` on its internal network.
+
+**Connector keys.** Only Robtic's own bots may call it, each with its own private key made in the admin console
+(Vault → Connectors): `CONNECTOR_SYSTEM_SECRET` (System: points, staff and role checks) and
+`CONNECTOR_TICKET_SECRET` (Ticket: points only), plus `…_OLD` while a key is being rotated. The key is never sent:
+each request carries `x-robtic-connector`, `x-robtic-timestamp`, `x-robtic-nonce` and
+`x-robtic-signature: v1=<hex>`, an HMAC-SHA256 over `v1`, caller, timestamp, nonce, method, path with query and
+`sha256(body)`, one per line (`src/modules/internal-api/connector.ts`). Requests older than 60 s, replayed, changed,
+sent through the public proxy, or for an endpoint the caller may not use are refused; with no keys set every request
+is refused. 10 bad signatures from one address block it for 10 minutes. Body: `guildId`, `userId` (both strings),
 `amount` (number or numeric string), optional `type`, `reason`, `idempotencyKey`.
 `type` (any case) is one of: `"ticket"` / `"TICKET_CLAIM"` (Ticket Points),
 `"msg"` (`MESSAGE`), `"warning"` / `"warn"` / `"USER_WARNING"`, `"pub"` (special

@@ -13,11 +13,8 @@ services:
       - /home/robtic/robtic-staff/.env
     environment:
       NODE_ENV: production
-    ports:
-      # Internal points API (POST /internal/staff/points), open to the internet.
-      # Port 8788 (8787 is taken by robtic-guard on the VPS).
-      # For VPS-only access use "127.0.0.1:8788:8788" instead.
-      - "8788:8788"
+    # The internal API (:8788) publishes no host port: Robtic's bots reach it by container name and sign every
+    # request with a connector key (README → Internal points API).
     # src/index.ts shuts down on SIGTERM by destroying the gateway client and
     # closing Mongo — both hit the network, so give it more than the 10s default.
     stop_grace_period: 30s
