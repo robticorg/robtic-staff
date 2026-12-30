@@ -1,6 +1,6 @@
 import { REST, Routes } from "discord.js";
 import { config } from "../config/index.ts";
-import { commands } from "../commands/index.ts";
+import { applicationCommandBodies } from "./command-bodies.ts";
 import { logger } from "../shared/utils/logger.ts";
 import { arabicToEnglish } from "../shared/utils/lang-context.ts";
 
@@ -31,7 +31,7 @@ export async function registerApplicationCommands(): Promise<void> {
   if (!config.discordToken) throw new Error("DISCORD_TOKEN is required to register commands");
   if (!config.discordAppId) throw new Error("DISCORD_APP_ID is required to register commands");
 
-  const body = commands.map((command) => localizeCommand(command.data.toJSON()));
+  const body = applicationCommandBodies().map(localizeCommand);
   const rest = new REST({ version: "10" }).setToken(config.discordToken);
 
   const devGuildId = process.env.DISCORD_DEV_GUILD_ID;

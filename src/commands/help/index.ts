@@ -59,6 +59,8 @@ function overview(groups: Map<string, Line[]>): EmbedBuilder {
       L("**Start here:** set your staff roles and channels on the dashboard (robtic.org/discord), then run `/scan` to import your staff.",
         "**ابدأ من هنا:** اضبط رتب الطاقم ورومات البوت من لوحة التحكم (robtic.org/discord)، ثم شغّل `/scan` لاستيراد طاقمك."),
       `${L("**Categories:**", "**الأقسام:**")} ${[...groups].map(([key, list]) => `${cat(key).emoji} ${label(cat(key))} \`${list.length}\``).join(" • ")}`,
+      L("**Text commands** start by mentioning me: `@Robtic Staff warn @member reason`. Saved replies too: `@Robtic Staff $name`.",
+        "**الأوامر الكتابية** تبدأ بمنشن البوت: `@Robtic Staff warn @عضو السبب`. والردود المحفوظة كذلك: `@Robtic Staff $الاسم`."),
       L("Use the menu below to browse a category.", "استخدم القائمة تحت لتصفح أوامر كل قسم."),
     ].join("\n\n"))
     .setFooter({ text: `${count(total)} • robtic.org/discord/commands` });

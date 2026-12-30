@@ -10,7 +10,7 @@ import { config } from "../../../config/index.ts";
 import { GiveawayModel, GiveawayStatus } from "../models/giveaway.model.ts";
 import { GiveawayProofModel } from "../models/giveaway-proof.model.ts";
 import { buildGiveawayResult, giveawayResultLines } from "../render/result.ts";
-import { messageTexts, parseMessageRef } from "../services/giveaway-message.ts";
+import { messageTexts } from "../services/giveaway-message.ts";
 import { findEndTime, isWinnerMessageFor, mentionedUserIds } from "../services/giveaway-parse.ts";
 import { giveawayService } from "../services/giveaway.service.ts";
 
@@ -60,31 +60,6 @@ describe("giveaway message texts", () => {
     expect(texts).toContain("Ends: x");
     expect(texts).toContain("foot");
     expect(texts).toContain(`Ends: <t:${ENDS}:R>`);
-  });
-});
-
-describe("giveaway message reference", () => {
-  it("reads a message link with its channel", () => {
-    expect(parseMessageRef(`https://discord.com/channels/1234567890123456789/2234567890123456789/${GIVEAWAY_MSG}`)).toEqual({
-      channelId: "2234567890123456789",
-      messageId: GIVEAWAY_MSG,
-    });
-    expect(parseMessageRef(`<https://ptb.discord.com/channels/1234567890123456789/2234567890123456789/${GIVEAWAY_MSG}>`)?.channelId).toBe(
-      "2234567890123456789",
-    );
-  });
-
-  it("reads a bare id, or channelId-messageId", () => {
-    expect(parseMessageRef(GIVEAWAY_MSG)).toEqual({ channelId: null, messageId: GIVEAWAY_MSG });
-    expect(parseMessageRef(`2234567890123456789-${GIVEAWAY_MSG}`)).toEqual({
-      channelId: "2234567890123456789",
-      messageId: GIVEAWAY_MSG,
-    });
-  });
-
-  it("refuses anything else", () => {
-    expect(parseMessageRef("abc")).toBeNull();
-    expect(parseMessageRef(undefined)).toBeNull();
   });
 });
 
@@ -233,6 +208,7 @@ describe.skipIf(!hasDb)("giveaway flow (MongoDB)", () => {
       client: { user: { id: "our-bot" } },
       content: `Congratulations <@${USER_A}> and <@${USER_B}>!`,
       embeds: [],
+      mentions: { users: new Map() },
       reference: null,
       reply: async (payload: unknown) => {
         replies.push(payload);
@@ -249,5 +225,44 @@ describe.skipIf(!hasDb)("giveaway flow (MongoDB)", () => {
     expect(text).toContain("ما أثبت تنفيذ الشرط");
 
     expect(await giveawayService.target(GUILD, null)).toBeNull();
+  });
+
+  it("registers the giveaway message an admin picked", async () => {
+    const ends = Math.floor(Date.now() / 1000) + 3_600;
+    const giveaway = await giveawayService.register({
+      guildId: GUILD,
+      actorId: "admin",
+      message: {
+        id: GIVEAWAY_MSG,
+        channelId: "gw-channel",
+        author: { id: BOT, bot: true },
+        content: "",
+        embeds: [{ title: "Nitro", description: `Ends: <t:${ends}:R>`, timestamp: null }],
+        components: [],
+      } as unknown as Message,
+    });
+    expect(giveaway).toMatchObject({ messageId: GIVEAWAY_MSG, channelId: "gw-channel", botId: BOT, title: "Nitro" });
+    expect(giveaway.endsAt.getTime()).toBe(ends * 1000);
+  });
+
+  it("finds winners from the mentions when Discord hides the bot's text", async () => {
+    const endsAt = new Date(Date.now() + 60_000);
+    const giveaway = await GiveawayModel.create({
+      guildId: GUILD, channelId: "gw-channel", messageId: GIVEAWAY_MSG, botId: BOT, endsAt, createdBy: "admin",
+    });
+    const hidden = {
+      id: "winner-msg",
+      channelId: "gw-channel",
+      author: { id: BOT },
+      client: { user: { id: "our-bot" } },
+      content: "",
+      embeds: [],
+      mentions: { users: new Map([[USER_A, { id: USER_A }], ["our-bot", { id: "our-bot" }]]) },
+      reference: null,
+      reply: async (payload: unknown) => payload,
+    } as unknown as Message<true>;
+    expect(await giveawayService.handleBotMessage(hidden, new Date(endsAt.getTime() + 5_000))).toBe(true);
+    const ended = await GiveawayModel.findOne({ giveawayId: giveaway.giveawayId }).exec();
+    expect(ended!.winners).toEqual([USER_A]);
   });
 });

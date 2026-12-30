@@ -12,9 +12,9 @@ export const statsMessages = bilingual(
     noStaffRecord: (mention: string) => `${E.error} ${mention} has no staff record here.`,
     leaderboardEmpty: "No ranked staff for this period.",
 
-    usageStats: `${E.warning} Usage: \`!stats [@member]\``,
-    usageLeaderboard: `${E.warning} Usage: \`!leaderboard [daily|weekly|monthly|all]\``,
-    usagePoints: `${E.warning} Usage: \`!points [@member]\``,
+    usageStats: `${E.warning} Usage: \`@Robtic Staff stats [@member]\``,
+    usageLeaderboard: `${E.warning} Usage: \`@Robtic Staff leaderboard [daily|weekly|monthly|all]\``,
+    usagePoints: `${E.warning} Usage: \`@Robtic Staff points [@member]\``,
 
     points: {
       heading: (userId: string) => `## <@${userId}>'s points`,
@@ -187,7 +187,7 @@ export const statsMessages = bilingual(
         heading: (userId: string) => `## Recent activity — <@${userId}>`,
       },
 
-      notYours: `${E.error} These buttons are for whoever ran the command. Use \`!stats\` yourself.`,
+      notYours: `${E.error} These buttons are for whoever ran the command. Use \`@Robtic Staff stats\` yourself.`,
     },
 
     labels: {
@@ -211,9 +211,9 @@ export const statsMessages = bilingual(
     noStaffRecord: (mention: string) => `${E.error} ${mention} ما له سجل إداري هنا.`,
     leaderboardEmpty: "ما فيه إداري مصنّف لهذه الفترة.",
 
-    usageStats: `${E.warning} الطريقة: \`!احصائياتي [@عضو]\``,
-    usageLeaderboard: `${E.warning} الطريقة: \`!المتصدرين [daily|weekly|monthly|all]\``,
-    usagePoints: `${E.warning} الطريقة: \`!نقاطي [@عضو]\``,
+    usageStats: `${E.warning} الطريقة: \`@Robtic Staff احصائياتي [@عضو]\``,
+    usageLeaderboard: `${E.warning} الطريقة: \`@Robtic Staff المتصدرين [daily|weekly|monthly|all]\``,
+    usagePoints: `${E.warning} الطريقة: \`@Robtic Staff نقاطي [@عضو]\``,
 
     points: {
       heading: (userId: string) => `## نقاط <@${userId}>`,
@@ -386,7 +386,7 @@ export const statsMessages = bilingual(
         heading: (userId: string) => `## آخر النشاطات — <@${userId}>`,
       },
 
-      notYours: `${E.error} الأزرار لصاحب الأمر بس. اكتب \`!stats\` بنفسك.`,
+      notYours: `${E.error} الأزرار لصاحب الأمر بس. اكتب \`@Robtic Staff stats\` بنفسك.`,
     },
 
     labels: {

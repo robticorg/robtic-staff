@@ -344,7 +344,7 @@ export class ServerTagService {
     } catch (err) {
       log.error(
         `PERMANENT REMOVAL INCOMPLETE for ${member.id} in ${guildId} — ` +
-          `the staff record may still need a manual !fire`,
+          `the staff record may still need a manual fire`,
         err,
       );
     }

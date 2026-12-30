@@ -1,4 +1,4 @@
-import type { Guild, Message } from "discord.js";
+import type { Message } from "discord.js";
 import type { GuildId, UserId } from "../../../shared/types/index.ts";
 import { DomainError, isDuplicateKeyError } from "../../../shared/utils/errors.ts";
 import { logger } from "../../../shared/utils/logger.ts";
@@ -7,12 +7,7 @@ import { giveawayMessages } from "../../../data/giveaways/messages.ts";
 import { GiveawayModel, GiveawayStatus, type GiveawayDocument } from "../models/giveaway.model.ts";
 import { GiveawayProofModel } from "../models/giveaway-proof.model.ts";
 import { buildGiveawayResult } from "../render/result.ts";
-import {
-  findGiveawayMessage,
-  giveawayTitle,
-  messageTexts,
-  type GiveawayMessageRef,
-} from "./giveaway-message.ts";
+import { giveawayTitle, messageTexts } from "./giveaway-message.ts";
 import { findEndTime, isWinnerMessageFor, mentionedUserIds } from "./giveaway-parse.ts";
 
 const log = logger.child("giveaways");
@@ -24,18 +19,13 @@ const textsOf = (message: Message): string[] => messageTexts(message);
 
 export class GiveawayService {
   async register(input: {
-    guild: Guild;
-    ref: GiveawayMessageRef;
-    channelId: string;
+    guildId: GuildId;
+    message: Message;
     actorId: UserId;
     now?: Date;
   }): Promise<GiveawayDocument> {
     const now = input.now ?? new Date();
-    const message = await findGiveawayMessage(input.guild, input.ref, input.channelId);
-    if (!message) {
-      log.info(`giveaway message ${input.ref.messageId} not found (channel hint ${input.ref.channelId ?? "none"})`);
-      throw new GiveawayError("GIVEAWAY_NOT_FOUND", G.notFound);
-    }
+    const { message } = input;
     if (!message.author.bot) throw new GiveawayError("GIVEAWAY_NOT_BOT", G.notBot);
 
     const texts = textsOf(message);
@@ -55,7 +45,7 @@ export class GiveawayService {
 
     try {
       return await GiveawayModel.create({
-        guildId: input.guild.id,
+        guildId: input.guildId,
         channelId: message.channelId,
         messageId: message.id,
         botId: message.author.id,
@@ -133,7 +123,11 @@ export class GiveawayService {
     );
     if (!giveaway) return false;
 
-    const winners = mentionedUserIds(facts.texts, new Set([message.author.id, message.client.user.id]));
+    const winners = mentionedUserIds(
+      // The text is empty unless someone picked this message (Apps → Post giveaway winners); its pings never are.
+      [...facts.texts, ...[...message.mentions.users.keys()].map((id) => `<@${id}>`)],
+      new Set([message.author.id, message.client.user.id]),
+    );
     if (winners.length === 0) return false;
 
     await GiveawayModel.updateOne(

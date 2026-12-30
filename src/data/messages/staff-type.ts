@@ -4,7 +4,7 @@ export const staffTypeMessages = bilingual(
   {
     title: "Staff type role set.",
     configured: (typeLabel: string, roleId: string) => `**${typeLabel}** is now tied to <@&${roleId}>.`,
-    usage: (slug: string) => `Given with \`!accept @user ${slug}\`.`,
+    usage: (slug: string) => `Given with \`@Robtic Staff accept @user ${slug}\`.`,
     note: "The type role is separate from the staff ladder: no level, and it doesn't change on promotion or demotion.",
     problems: {
       UNKNOWN_TYPE: "Unknown staff type.",
@@ -18,7 +18,7 @@ export const staffTypeMessages = bilingual(
   {
     title: "تم ضبط رتبة نوع الإداري.",
     configured: (typeLabel: string, roleId: string) => `صار **${typeLabel}** مربوط بـ <@&${roleId}>.`,
-    usage: (slug: string) => `تنعطى بـ \`!accept @user ${slug}\`.`,
+    usage: (slug: string) => `تنعطى بـ \`@Robtic Staff accept @user ${slug}\`.`,
     note: "رتبة النوع مستقلة عن السلّم: بدون مستوى، وما تتغير مع الترقية أو التنزيل.",
     problems: {
       UNKNOWN_TYPE: "نوع إداري غير معروف.",

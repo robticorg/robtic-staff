@@ -31,9 +31,9 @@ export const hiddenStaffMessages = bilingual(
     },
 
     command: {
-      usage: `${E.warning} Usage: \`!hidden @member\`; to remove: \`!hidden remove @member\``,
+      usage: `${E.warning} Usage: \`@Robtic Staff hidden @member\`; to remove: \`@Robtic Staff hidden remove @member\``,
       notManager: `${E.error} Hidden staff is for admins only.`,
-      notStaff: (userId: string) => `${E.error} <@${userId}> isn't staff. Accept them as hidden first: \`!accept @member hidden\`.`,
+      notStaff: (userId: string) => `${E.error} <@${userId}> isn't staff. Accept them as hidden first: \`@Robtic Staff accept @member hidden\`.`,
       pickTitle: (userId: string) => `### 🕶️ Choose <@${userId}>'s hidden level`,
       pickPlaceholder: "Choose a hidden level",
       optionDescription: (level: number, max: number) => `Level ${level} of ${max}`,
@@ -48,7 +48,7 @@ export const hiddenStaffMessages = bilingual(
       promoted: (userId: string, fromRoleId: string, toRoleId: string) => `${E.success} <@${userId}> promoted (hidden): <@&${fromRoleId}> → <@&${toRoleId}>`,
       demoted: (userId: string, fromRoleId: string, toRoleId: string) => `${E.success} <@${userId}> demoted (hidden): <@&${fromRoleId}> → <@&${toRoleId}>`,
       alreadyTop: (userId: string) => `${E.warning} <@${userId}> is already at the top hidden level.`,
-      alreadyBottom: (userId: string) => `${E.warning} <@${userId}> is at the first hidden level. To remove: \`!hidden remove\`.`,
+      alreadyBottom: (userId: string) => `${E.warning} <@${userId}> is at the first hidden level. To remove: \`@Robtic Staff hidden remove\`.`,
     },
 
     accept: {
@@ -92,9 +92,9 @@ export const hiddenStaffMessages = bilingual(
     },
 
     command: {
-      usage: `${E.warning} الطريقة: \`!hidden @عضو\`، وللإزالة: \`!hidden remove @عضو\``,
+      usage: `${E.warning} الطريقة: \`@Robtic Staff hidden @عضو\`، وللإزالة: \`@Robtic Staff hidden remove @عضو\``,
       notManager: `${E.error} الطاقم المخفي للأدمن بس.`,
-      notStaff: (userId: string) => `${E.error} <@${userId}> مو إداري. اقبله كمخفي أول: \`!accept @عضو hidden\`.`,
+      notStaff: (userId: string) => `${E.error} <@${userId}> مو إداري. اقبله كمخفي أول: \`@Robtic Staff accept @عضو hidden\`.`,
       pickTitle: (userId: string) => `### 🕶️ اختر مستوى <@${userId}> المخفي`,
       pickPlaceholder: "اختر المستوى المخفي",
       optionDescription: (level: number, max: number) => `المستوى ${level} من ${max}`,
@@ -109,7 +109,7 @@ export const hiddenStaffMessages = bilingual(
       promoted: (userId: string, fromRoleId: string, toRoleId: string) => `${E.success} ترقية <@${userId}> (مخفي): <@&${fromRoleId}> ← <@&${toRoleId}>`,
       demoted: (userId: string, fromRoleId: string, toRoleId: string) => `${E.success} تنزيل <@${userId}> (مخفي): <@&${fromRoleId}> ← <@&${toRoleId}>`,
       alreadyTop: (userId: string) => `${E.warning} <@${userId}> في أعلى مستوى مخفي.`,
-      alreadyBottom: (userId: string) => `${E.warning} <@${userId}> في أول مستوى مخفي. للإزالة: \`!hidden remove\`.`,
+      alreadyBottom: (userId: string) => `${E.warning} <@${userId}> في أول مستوى مخفي. للإزالة: \`@Robtic Staff hidden remove\`.`,
     },
 
     accept: {
