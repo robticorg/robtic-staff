@@ -168,6 +168,11 @@ slash-command **names / subcommands / options** (only their descriptions are
 Arabic — see §9), and internal invariant-guard messages that a normal user can
 never reach.
 
+**Every text command and macro starts by mentioning the bot** (`@Robtic Staff warn @user`, `@Robtic Staff $macro`):
+the bot runs without the Message Content intent, so Discord hides any other message's text. Where these docs say
+`!warn`, type `@Robtic Staff warn` (`@Robtic Staff !warn` works too). Giveaways use message commands: right-click the
+giveaway → Apps → **Register giveaway** / **Post giveaway winners**.
+
 **Prefix commands** accept Arabic **and** English names. English canonical names
 live on each `definePrefixCommand({ name })`; Arabic aliases are a central map in
 `src/data/commands/prefix-aliases.ts` applied once in `commands/prefix/runner.ts`

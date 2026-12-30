@@ -1,6 +1,7 @@
 import { staffPolicyService } from "../configuration/services/staff-policy.service.ts";
 import type { GuildMember, Message } from "discord.js";
 import { config } from "../../config/index.ts";
+import { textAfterMention } from "../../commands/prefix/_shared/parse.ts";
 import { logger } from "../../shared/utils/logger.ts";
 import {
   fastAccessService,
@@ -110,11 +111,15 @@ export const fastAccessRunner = new FastAccessRunner();
 export async function runFastAccess(message: Message): Promise<boolean> {
   if (message.author.bot || !message.inGuild()) return false;
 
+  // `@Bot $macro`: without the mention Discord hides the message's text.
+  const text = textAfterMention(message.content, message.client.user.id);
+  if (text === null) return false;
+
   // This server's Fast Access prefix (dashboard → General), else the bot-wide one.
   const prefix = staffPolicyService.peek(message.guild.id).fastAccessPrefix || config.fastAccessPrefix;
-  if (!message.content.startsWith(prefix)) return false;
+  if (!text.startsWith(prefix)) return false;
 
-  const token = message.content.slice(prefix.length).trimStart().split(/\s+/, 1)[0];
+  const token = text.slice(prefix.length).trimStart().split(/\s+/, 1)[0];
   if (!token) return true;
 
   const member =
@@ -122,7 +127,7 @@ export async function runFastAccess(message: Message): Promise<boolean> {
   if (!member) return true;
 
   const replyToMessageId = message.reference?.messageId ?? null;
-  let args = fastAccessArgs(message.content, prefix, token);
+  let args = fastAccessArgs(text, prefix, token);
   if (!args && replyToMessageId) {
     const replied = await message.channel.messages.fetch(replyToMessageId).catch(() => null);
     args = replied?.content ?? "";

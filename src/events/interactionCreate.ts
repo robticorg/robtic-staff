@@ -1,14 +1,16 @@
 import {
   ApplicationCommandOptionType,
   Events,
+  MessageFlags,
   type CommandInteractionOption,
   type Interaction,
+  type MessageContextMenuCommandInteraction,
 } from "discord.js";
 import { AppError } from "../libs/errors/index.ts";
 import { ChannelConfigType } from "../modules/configuration/types/enums.ts";
 import { CommandLogOutcome, commandLogService } from "../modules/command-log/index.ts";
 import { defineEvent } from "../discord/event.ts";
-import { commandMap } from "../discord/registry.ts";
+import { commandMap, messageCommandMap } from "../discord/registry.ts";
 import { handleGuardError } from "../commands/_shared/guards.ts";
 import { handleInteractionError } from "../handlers/index.ts";
 import { commonMessages } from "../data/messages/common.ts";
@@ -27,6 +29,11 @@ export default defineEvent({
         log.error(`/${interaction.commandName} autocomplete failed`, err);
         if (!interaction.responded) await interaction.respond([]).catch(() => undefined);
       }
+      return;
+    }
+
+    if (interaction.isMessageContextMenuCommand()) {
+      if (interaction.inCachedGuild()) await runMessageCommand(interaction);
       return;
     }
 
@@ -69,6 +76,44 @@ export default defineEvent({
     }
   },
 });
+
+async function runMessageCommand(interaction: MessageContextMenuCommandInteraction<"cached">): Promise<void> {
+  const command = messageCommandMap.get(interaction.commandName);
+  if (!command) {
+    log.warn(`No handler for message command "${interaction.commandName}"`);
+    return;
+  }
+
+  let outcome: CommandLogOutcome = CommandLogOutcome.SUCCESS;
+  let detail: string | null = null;
+  let answer: string;
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  try {
+    answer = await command.execute(interaction);
+  } catch (err) {
+    if (err instanceof AppError) {
+      outcome = CommandLogOutcome.DENIED;
+      answer = detail = err.userMessage;
+    } else {
+      outcome = CommandLogOutcome.ERROR;
+      detail = err instanceof Error ? err.message : String(err);
+      answer = commonMessages.errors.commandCrashed;
+      log.error(`message command "${interaction.commandName}" failed`, err);
+    }
+  }
+  await interaction.editReply({ content: answer, allowedMentions: { parse: [] } });
+
+  void commandLogService.record(interaction.guild, {
+    slot: ChannelConfigType.COMMAND_LOG,
+    invocation: interaction.commandName,
+    actorId: interaction.user.id,
+    channelId: interaction.channelId,
+    targetIds: [],
+    outcome,
+    detail,
+    url: interaction.targetMessage.url,
+  });
+}
 
 function userOptionIds(options: readonly CommandInteractionOption[]): string[] {
   const ids: string[] = [];

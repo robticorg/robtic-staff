@@ -1,6 +1,7 @@
-import { Client, Events, GatewayIntentBits, Partials, type Guild } from "discord.js";
+import { Client, Events, Partials, type Guild } from "discord.js";
 import { isGuildAllowed, isGuildBlocked, onAccessChange, onBlockedChange } from "../remote-config.ts";
 import { events } from "../events/index.ts";
+import { gatewayIntents } from "./intents.ts";
 import { commandMap } from "./registry.ts";
 import { logger } from "../shared/utils/logger.ts";
 import { guildIdOf, runWithLang } from "../shared/utils/lang-context.ts";
@@ -14,14 +15,7 @@ export { inGuildLang, langOf };
 
 export function createClient(): Client {
   const client = new Client({
-    intents: [
-      GatewayIntentBits.Guilds,
-      GatewayIntentBits.GuildMessages,
-      GatewayIntentBits.DirectMessages,
-      GatewayIntentBits.MessageContent,
-
-      GatewayIntentBits.GuildMembers,
-    ],
+    intents: gatewayIntents,
     partials: [Partials.Channel, Partials.Message],
   });
 

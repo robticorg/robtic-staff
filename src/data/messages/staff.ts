@@ -11,7 +11,7 @@ const scopeAr = "النطاق: الطاقم من العادي إلى الشيب 
 export const staffMessages = bilingual(
   {
     profile: {
-      usage: `${E.warning} Usage: \`!staff-check @user\` or \`!staff-check <id>\``,
+      usage: `${E.warning} Usage: \`@Robtic Staff staff-check @user\` or \`@Robtic Staff staff-check <id>\``,
       notStaff: (userId: string) => `${E.error} <@${userId}> has no staff record.`,
       title: (userId: string) => `## Staff info\n<@${userId}>`,
       status: (label: string) => `**Status:** ${label}`,
@@ -72,7 +72,7 @@ export const staffMessages = bilingual(
       LEVEL_IN_SHIP: `${E.error} You can't promote anyone into ship levels.`,
       ACTOR_NOT_STAFF: `${E.error} You need a ranked staff role to manage staff.`,
       HIERARCHY_INVALID: `${E.error} The staff ladder is incomplete or wrong. Fix it on the dashboard first.`,
-      BELOW_MIN_LEVEL: `${E.error} They can't go lower. Use \`!fire\` to remove them.`,
+      BELOW_MIN_LEVEL: `${E.error} They can't go lower. Use \`@Robtic Staff fire\` to remove them.`,
       SELF_WARN: `${E.error} You can't warn yourself.`,
       NOT_A_DEMISSION_MANAGER: `${E.error} You can't handle resignations.`,
       DEMISSION_TARGET_IN_OWNER: `${E.error} Owner-rank resignations are for the owner manager.`,
@@ -89,7 +89,7 @@ export const staffMessages = bilingual(
     },
 
     come: {
-      usage: `${E.warning} Usage: \`!come @member reason\``,
+      usage: `${E.warning} Usage: \`@Robtic Staff come @member reason\``,
       reasonRequired: `${E.error} Give a reason.`,
       self: `${E.error} You can't call yourself.`,
       bot: `${E.error} You can't call a bot.`,
@@ -102,7 +102,7 @@ export const staffMessages = bilingual(
     },
 
     transfer: {
-      usage: `${E.warning} Usage: \`!transfer @from @to\``,
+      usage: `${E.warning} Usage: \`@Robtic Staff transfer @from @to\``,
       roleWriteFailed: `${E.error} Role changes failed; the transfer was rolled back.`,
       activeCases: (sourceMention: string, counts: CaseCounts) =>
         [
@@ -116,7 +116,7 @@ export const staffMessages = bilingual(
         SOURCE_NOT_STAFF: (source: string) => `${E.error} ${source} isn't staff.`,
         SOURCE_FIRED: (source: string) => `${E.error} ${source} was removed from staff.`,
         SOURCE_BLACKLISTED: (source: string) => `${E.error} ${source} is blacklisted.`,
-        SOURCE_ON_BREAK: (source: string) => `${E.error} ${source} is on a break. Bring them back first (\`!unbreak\`).`,
+        SOURCE_ON_BREAK: (source: string) => `${E.error} ${source} is on a break. Bring them back first (\`@Robtic Staff unbreak\`).`,
         SOURCE_TRANSFERRED: (source: string) => `${E.error} ${source} was already transferred.`,
         SOURCE_HAS_ACTIVE_CASES: (source: string) => `${E.error} ${source} has open work to finish first.`,
         TARGET_ALREADY_STAFF: (_source: string, target: string) => `${E.error} ${target} is already staff. Remove them first or pick someone else.`,
@@ -134,7 +134,7 @@ export const staffMessages = bilingual(
   },
   {
     profile: {
-      usage: `${E.warning} الطريقة: \`!staff-check @user\` أو \`!staff-check <id>\``,
+      usage: `${E.warning} الطريقة: \`@Robtic Staff staff-check @user\` أو \`@Robtic Staff staff-check <id>\``,
       notStaff: (userId: string) => `${E.error} <@${userId}> ما له سجل إداري.`,
       title: (userId: string) => `## معلومات الإداري\n<@${userId}>`,
       status: (label: string) => `**الحالة:** ${label}`,
@@ -195,7 +195,7 @@ export const staffMessages = bilingual(
       LEVEL_IN_SHIP: `${E.error} ما تقدر ترقّي أحد لمستويات الشيب.`,
       ACTOR_NOT_STAFF: `${E.error} تحتاج رتبة إدارية مرقّمة عشان تدير الطاقم.`,
       HIERARCHY_INVALID: `${E.error} سلّم الطاقم ناقص أو غلط. صحّحه من الداشبورد أول.`,
-      BELOW_MIN_LEVEL: `${E.error} ما ينزل أكثر. استخدم \`!fire\` لفصله.`,
+      BELOW_MIN_LEVEL: `${E.error} ما ينزل أكثر. استخدم \`@Robtic Staff fire\` لفصله.`,
       SELF_WARN: `${E.error} ما تقدر تحذّر نفسك.`,
       NOT_A_DEMISSION_MANAGER: `${E.error} ما تقدر تتعامل مع الاستقالات.`,
       DEMISSION_TARGET_IN_OWNER: `${E.error} استقالة الأونر لمانجر الأونر بس.`,
@@ -212,7 +212,7 @@ export const staffMessages = bilingual(
     },
 
     come: {
-      usage: `${E.warning} الطريقة: \`!come @العضو السبب\``,
+      usage: `${E.warning} الطريقة: \`@Robtic Staff come @العضو السبب\``,
       reasonRequired: `${E.error} اكتب السبب.`,
       self: `${E.error} ما تقدر تنادي نفسك.`,
       bot: `${E.error} ما تقدر تنادي بوت.`,
@@ -225,7 +225,7 @@ export const staffMessages = bilingual(
     },
 
     transfer: {
-      usage: `${E.warning} الطريقة: \`!transfer @من @إلى\``,
+      usage: `${E.warning} الطريقة: \`@Robtic Staff transfer @من @إلى\``,
       roleWriteFailed: `${E.error} فشل تعديل الرتب، وتم التراجع عن التحويل.`,
       activeCases: (sourceMention: string, counts: CaseCounts) =>
         [
@@ -239,7 +239,7 @@ export const staffMessages = bilingual(
         SOURCE_NOT_STAFF: (source: string) => `${E.error} ${source} مو من الطاقم.`,
         SOURCE_FIRED: (source: string) => `${E.error} ${source} مفصول من الطاقم.`,
         SOURCE_BLACKLISTED: (source: string) => `${E.error} ${source} في البلاك ليست.`,
-        SOURCE_ON_BREAK: (source: string) => `${E.error} ${source} في بريك. رجّعه أول (\`!unbreak\`).`,
+        SOURCE_ON_BREAK: (source: string) => `${E.error} ${source} في بريك. رجّعه أول (\`@Robtic Staff unbreak\`).`,
         SOURCE_TRANSFERRED: (source: string) => `${E.error} ${source} محوّل أصلاً.`,
         SOURCE_HAS_ACTIVE_CASES: (source: string) => `${E.error} ${source} عنده شغل مفتوح لازم ينتهي أول.`,
         TARGET_ALREADY_STAFF: (_source: string, target: string) => `${E.error} ${target} من الطاقم أصلاً. افصله أول أو اختر غيره.`,

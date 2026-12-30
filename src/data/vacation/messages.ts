@@ -11,7 +11,7 @@ export const vacationMessages = bilingual(
     serverName: S,
 
     break: {
-      usage: `${E.warning} Usage: \`!break @member <duration>\`, e.g. \`5m\` \`3d\` \`1w\` \`1M\``,
+      usage: `${E.warning} Usage: \`@Robtic Staff break @member <duration>\`, e.g. \`5m\` \`3d\` \`1w\` \`1M\``,
       invalidDuration: `${E.error} Invalid duration. Use \`5m\` (minutes), \`3d\` (days), \`1w\` (weeks) or \`1M\` (months).`,
       reasonPlaceholder: "Break set by a staff manager",
       targetNotStaff: (mention: string) => `${E.error} ${mention} isn't staff.`,
@@ -26,7 +26,7 @@ export const vacationMessages = bilingual(
     },
 
     unbreak: {
-      usage: `${E.warning} Usage: \`!unbreak @member\``,
+      usage: `${E.warning} Usage: \`@Robtic Staff unbreak @member\``,
       notOnVacation: (mention: string) => `${E.error} ${mention} isn't on a vacation or break.`,
       targetNotInGuild: `${E.warning} They're not in the server. The vacation was ended, but roles couldn't be restored.`,
       done: (mention: string) => `${E.success} ${mention}'s break ended; staff roles restored.`,
@@ -96,7 +96,7 @@ export const vacationMessages = bilingual(
     serverName: S,
 
     break: {
-      usage: `${E.warning} الطريقة: \`!بريك @عضو <المدة>\` مثل \`5m\` \`3d\` \`1w\` \`1M\``,
+      usage: `${E.warning} الطريقة: \`@Robtic Staff بريك @عضو <المدة>\` مثل \`5m\` \`3d\` \`1w\` \`1M\``,
       invalidDuration: `${E.error} مدة غير صحيحة. استخدم \`5m\` (دقائق) أو \`3d\` (أيام) أو \`1w\` (أسابيع) أو \`1M\` (شهور).`,
       reasonPlaceholder: "بريك من مانجر الطاقم",
       targetNotStaff: (mention: string) => `${E.error} ${mention} مو من الطاقم.`,
@@ -111,7 +111,7 @@ export const vacationMessages = bilingual(
     },
 
     unbreak: {
-      usage: `${E.warning} الطريقة: \`!انهاء-بريك @عضو\``,
+      usage: `${E.warning} الطريقة: \`@Robtic Staff انهاء-بريك @عضو\``,
       notOnVacation: (mention: string) => `${E.error} ${mention} مو في إجازة أو بريك.`,
       targetNotInGuild: `${E.warning} العضو مو في السيرفر. انلغت الإجازة بس ما رجعت الرتب.`,
       done: (mention: string) => `${E.success} انتهى بريك ${mention} ورجعت رتبه.`,

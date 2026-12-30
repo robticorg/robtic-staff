@@ -7,10 +7,9 @@ import { safeMessageReply } from "../../libs/discord/index.ts";
 import { logger } from "../../libs/logger/index.ts";
 import { prefixMessages } from "../../data/messages/prefix.ts";
 import { prefixCommandAliases } from "../../data/commands/prefix-aliases.ts";
-import { prefixlessCommands } from "../../data/commands/prefixless.ts";
 import { prefixCommands } from "./index.ts";
 import { PrefixAbort } from "./_shared/guards.ts";
-import { extractUserIds, parseBareMessage, parsePrefixMessage } from "./_shared/parse.ts";
+import { extractUserIds, mentionedMembers, parseMentionMessage, textAfterMention } from "./_shared/parse.ts";
 import {
   CommandLogOutcome,
   commandLogService,
@@ -30,15 +29,6 @@ for (const [name, aliases] of Object.entries(prefixCommandAliases)) {
   for (const alias of aliases) commandMap.set(alias, command);
 }
 
-const prefixlessMap = new Map<string, PrefixCommand>();
-for (const name of prefixlessCommands) {
-  const command = commandMap.get(name);
-  if (!command) continue;
-  prefixlessMap.set(command.name, command);
-  for (const alias of command.aliases ?? []) prefixlessMap.set(alias, command);
-  for (const alias of prefixCommandAliases[name] ?? []) prefixlessMap.set(alias, command);
-}
-
 export function prefixCommandNames(): string[] {
   return [...new Set(prefixCommands.map((c: PrefixCommand) => c.name))];
 }
@@ -46,21 +36,15 @@ export function prefixCommandNames(): string[] {
 export async function runPrefixCommand(message: Message): Promise<boolean> {
   if (message.author.bot || !message.inGuild()) return false;
 
-  // This server's prefix (dashboard → General), else the bot-wide one.
-  const prefix = (await staffPolicyService.get(message.guild.id)).prefix || config.prefix;
-  let parsed = parsePrefixMessage(message.content, prefix);
-  let command: PrefixCommand | undefined;
+  // Every command starts by mentioning the bot: Discord hides the text of any other message.
+  const bot = message.client.user;
+  const text = textAfterMention(message.content, bot.id);
+  if (text === null) return false;
 
-  if (parsed) {
-    command = commandMap.get(parsed.commandName);
-    if (!command) return true;
-  } else {
-    const bare = parseBareMessage(message.content);
-    if (!bare) return false;
-    command = prefixlessMap.get(bare.commandName);
-    if (!command) return false;
-    parsed = bare;
-  }
+  const prefix = (await staffPolicyService.get(message.guild.id)).prefix || config.prefix;
+  const parsed = parseMentionMessage(message.content, bot.id, prefix);
+  const command = parsed && commandMap.get(parsed.commandName);
+  if (!parsed || !command) return true;
 
   const member =
     message.member ?? (await message.guild.members.fetch(message.author.id).catch(() => null));
@@ -77,7 +61,7 @@ export async function runPrefixCommand(message: Message): Promise<boolean> {
     commandName: parsed.commandName,
     args: parsed.args,
     rest: parsed.rest,
-    mentionedUsers: [...message.mentions.users.values()],
+    mentionedUsers: mentionedMembers(message.mentions.users.values(), bot.id),
     mentionedRoles: [...message.mentions.roles.values()],
     reply: (content: string) =>
       message.reply({ content, allowedMentions: { repliedUser: false, parse: [] } }),
@@ -106,7 +90,7 @@ export async function runPrefixCommand(message: Message): Promise<boolean> {
     } else {
       outcome = CommandLogOutcome.ERROR;
       detail = err instanceof Error ? err.message : String(err);
-      log.error(`!${parsed.commandName} failed`, err);
+      log.error(`${parsed.commandName} failed`, err);
       await safeMessageReply(message, prefixMessages.common.genericError);
     }
   }
@@ -114,7 +98,7 @@ export async function runPrefixCommand(message: Message): Promise<boolean> {
 
   void commandLogService.record(message.guild, {
     slot: prefixLogSlot(command.name, command.category),
-    invocation: message.content,
+    invocation: `@${bot.username} ${text}`,
     actorId: member.id,
     channelId: message.channelId,
     targetIds: [...ctx.mentionedUsers.map((u) => u.id), ...extractUserIds(ctx.args)],

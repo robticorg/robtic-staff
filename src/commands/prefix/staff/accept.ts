@@ -58,7 +58,7 @@ export default definePrefixCommand({
   async execute(ctx) {
     const { hidden, args } = splitHiddenMode(ctx.args);
     await requireAcceptManager(ctx);
-    const target = await requireTargetMember(ctx, "!accept @user [level|tier|max] [type] [hidden]");
+    const target = await requireTargetMember(ctx, "@Robtic Staff accept @user [level|tier|max] [type] [hidden]");
     if (hidden) await hiddenStaffService.assertCanAccept(ctx.member, target);
 
     // Accept is for bringing someone in. Current staff (active or on break) are
